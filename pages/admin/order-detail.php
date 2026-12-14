@@ -73,19 +73,21 @@ if (!$order) {
         <p><strong>Ghi chú:</strong> <?= esc((string)($order['customer_note'] ?? '')) ?></p>
         <p><strong>Tổng tiền:</strong> <?= vnd((int)$order['subtotal']) ?></p>
 
-        <?php $orderCancelled = resolve_order_status((string)$order['status']) === 'Đã hủy đơn hàng'; ?>
-        <?php if ($orderCancelled): ?>
-          <p class="muted">Đơn đã hủy không thể được xác nhận lại.</p>
+        <?php $resolvedStatus = resolve_order_status((string)$order['status']); ?>
+        <?php $orderLocked = in_array($resolvedStatus, ['Đã hủy đơn hàng', 'Đã hoàn trả toàn bộ'], true); ?>
+        <?php if ($orderLocked): ?>
+          <p class="muted">Đơn đã hủy hoặc hoàn trả toàn bộ không thể được xác nhận lại.</p>
         <?php endif; ?>
         <form method="post" class="checkout-form" style="max-width:420px;">
           <label>Trạng thái đơn</label>
-          <select name="status" required <?= $orderCancelled ? 'disabled' : '' ?>>
+          <p class="muted">Chọn “Đã giao và thanh toán” để ghi nhận doanh thu; chọn “Đã hoàn trả toàn bộ” để loại đơn khỏi doanh thu.</p>
+          <select name="status" required <?= $orderLocked ? 'disabled' : '' ?>>
             <?php foreach (ORDER_STATUS_OPTIONS as $status): ?>
               <?php if ($status === 'Đang xét duyệt đơn hàng' && !can_user_cancel_order((string)$order['status'])) continue; ?>
               <option value="<?= esc($status) ?>" <?= $status === $order['status'] ? 'selected' : '' ?>><?= esc($status) ?></option>
             <?php endforeach; ?>
           </select>
-          <button type="submit" class="btn-primary full" <?= $orderCancelled ? 'disabled' : '' ?>>Cập nhật trạng thái</button>
+          <button type="submit" class="btn-primary full" <?= $orderLocked ? 'disabled' : '' ?>>Cập nhật trạng thái</button>
         </form>
 
         <form method="post" onsubmit="return confirm('Bạn chắc chắn muốn loại bỏ đơn này?')">

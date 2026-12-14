@@ -9,7 +9,7 @@ require_admin_page();
 
 $search = trim((string)($_GET['search'] ?? ''));
 $page = max(1, (int)($_GET['page'] ?? 1));
-$pageSize = 10;
+$pageSize = 5;
 $offset = ($page - 1) * $pageSize;
 
 $total = count_orders_admin($search);
@@ -19,6 +19,7 @@ if ($page > $totalPages) {
     $offset = ($page - 1) * $pageSize;
 }
 $orders = list_orders_admin($search, $pageSize, $offset);
+$revenue = get_admin_revenue_summary();
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -53,6 +54,16 @@ $orders = list_orders_admin($search, $pageSize, $offset);
           <input type="search" name="search" value="<?= esc($search) ?>" placeholder="Tìm theo ID đơn, tên khách, SĐT, địa chỉ...">
           <button class="btn-primary" type="submit">Tìm</button>
         </form>
+
+        <section class="revenue-panel" aria-labelledby="revenue-heading">
+          <h4 id="revenue-heading">Doanh thu</h4>
+          <p class="muted">Chỉ tính đơn ở trạng thái “Đã giao và thanh toán”, có số lượng, đơn giá và tổng tiền khớp. Đơn hủy, từ chối hoặc hoàn trả toàn bộ không được tính.</p>
+          <div class="revenue-grid">
+            <article class="revenue-card"><span>Hôm nay</span><strong><?= vnd($revenue['today']) ?></strong><small><?= (int)$revenue['today_orders'] ?> đơn</small></article>
+            <article class="revenue-card"><span>Tháng này</span><strong><?= vnd($revenue['month']) ?></strong><small><?= (int)$revenue['month_orders'] ?> đơn</small></article>
+            <article class="revenue-card"><span>Năm nay</span><strong><?= vnd($revenue['year']) ?></strong><small><?= (int)$revenue['year_orders'] ?> đơn</small></article>
+          </div>
+        </section>
 
         <div class="table-wrap">
           <table class="table">
@@ -92,9 +103,25 @@ $orders = list_orders_admin($search, $pageSize, $offset);
 
         <?php if ($totalPages > 1): ?>
         <div class="pagination">
-          <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-          <a class="pagination-btn <?= $i === $page ? 'active' : '' ?>" href="?p=admin-orders&search=<?= urlencode($search) ?>&page=<?= $i ?>"><?= $i ?></a>
-          <?php endfor; ?>
+          <?php
+            $pageUrl = static fn(int $number): string => '?p=admin-orders&search=' . urlencode($search) . '&page=' . $number;
+            if ($totalPages <= 5) {
+                $visiblePages = range(1, $totalPages);
+            } elseif ($page <= 3) {
+                $visiblePages = [1, 2, 3, 'ellipsis', $totalPages];
+            } elseif ($page >= $totalPages - 2) {
+                $visiblePages = [1, 'ellipsis', $totalPages - 2, $totalPages - 1, $totalPages];
+            } else {
+                $visiblePages = [1, 'ellipsis', $page - 1, $page, $page + 1, 'ellipsis', $totalPages];
+            }
+            foreach ($visiblePages as $visiblePage):
+              if ($visiblePage === 'ellipsis'): ?>
+                <span class="pagination-ellipsis" aria-hidden="true">…</span>
+              <?php else: $visiblePage = (int)$visiblePage; ?>
+                <a class="pagination-btn <?= $visiblePage === $page ? 'active' : '' ?>" href="<?= esc($pageUrl($visiblePage)) ?>" <?= $visiblePage === $page ? 'aria-current="page"' : '' ?>><?= $visiblePage ?></a>
+              <?php endif;
+            endforeach;
+          ?>
         </div>
         <?php endif; ?>
       </div>

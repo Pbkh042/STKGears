@@ -1,4 +1,4 @@
-// Ghi chú: File script xử lý tương tác giao diện và gọi API.
+﻿// Ghi chú: File script xử lý tương tác giao diện và gọi API.
 const menuBtn = document.getElementById("menuBtn");
 const nav = document.querySelector(".nav");
 const authLink = document.getElementById("authLink");

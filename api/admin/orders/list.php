@@ -11,7 +11,7 @@ require_admin();
 try {
     $search = trim((string)($_GET['search'] ?? ''));
     $page = max(1, (int)($_GET['page'] ?? 1));
-    $pageSize = max(1, min(50, (int)($_GET['pageSize'] ?? 10)));
+    $pageSize = 5;
     $offset = ($page - 1) * $pageSize;
 
     $total = count_orders_admin($search);

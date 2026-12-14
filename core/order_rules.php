@@ -10,6 +10,8 @@ const ORDER_STATUS_OPTIONS = [
     'Đã đặt hàng',
     'Đang vận chuyển',
     'Đã vận chuyển',
+    'Đã giao và thanh toán',
+    'Đã hoàn trả toàn bộ',
     'Đơn hàng bị từ chối',
     'Đã hủy đơn hàng',
 ];
@@ -29,6 +31,8 @@ function resolve_order_status(string $status): string
         'placed' => 'Đã đặt hàng',
         'shipping' => 'Đang vận chuyển',
         'delivered' => 'Đã vận chuyển',
+        'completed' => 'Đã giao và thanh toán',
+        'refunded' => 'Đã hoàn trả toàn bộ',
         'rejected' => 'Đơn hàng bị từ chối',
         'cancelled' => 'Đã hủy đơn hàng',
         'canceled' => 'Đã hủy đơn hàng',

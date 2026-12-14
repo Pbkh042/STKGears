@@ -1,4 +1,4 @@
-// Ghi chú: File script xử lý tương tác giao diện và gọi API.
+﻿// Ghi chú: File script xử lý tương tác giao diện và gọi API.
 (function () {
   const KEY = "stkGearsTheme";
   const root = document.documentElement;

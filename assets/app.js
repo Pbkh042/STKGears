@@ -1,4 +1,4 @@
-// Ghi chú: File script xử lý tương tác giao diện và gọi API.
+﻿// Ghi chú: File script xử lý tương tác giao diện và gọi API.
 const VND = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const CART_STORAGE_PREFIX = "stkGearsCart:user:";
 const FILTER_STORAGE_KEY = "stkGearsFilters";

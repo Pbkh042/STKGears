@@ -1,4 +1,4 @@
-// Ghi chú: File script xử lý tương tác giao diện và gọi API.
+﻿// Ghi chú: File script xử lý tương tác giao diện và gọi API.
 const addButton = document.getElementById("addToCartBtn");
 const buyNowButton = document.getElementById("buyNowBtn");
 let purchasePending = false;

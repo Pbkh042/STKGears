@@ -10,6 +10,8 @@ const ORDER_STATUS_OPTIONS = [
     'Đã đặt hàng',
     'Đang vận chuyển',
     'Đã vận chuyển',
+    'Đã giao và thanh toán',
+    'Đã hoàn trả toàn bộ',
     'Đơn hàng bị từ chối',
     'Đã hủy đơn hàng',
 ];
@@ -29,6 +31,8 @@ function resolve_order_status(string $status): string
         'placed' => 'Đã đặt hàng',
         'shipping' => 'Đang vận chuyển',
         'delivered' => 'Đã vận chuyển',
+        'completed' => 'Đã giao và thanh toán',
+        'refunded' => 'Đã hoàn trả toàn bộ',
         'rejected' => 'Đơn hàng bị từ chối',
         'cancelled' => 'Đã hủy đơn hàng',
         'canceled' => 'Đã hủy đơn hàng',
@@ -279,6 +283,50 @@ function list_orders_admin(string $search = '', int $limit = 10, int $offset = 0
 }
 // Hàm lấy danh sách đơn cho admin với live search toàn DB và phân trang.
 
+function get_admin_revenue_summary(): array
+{
+    // Align reporting windows to the same timezone used by the active MySQL session.
+    $databaseNow = (string)db()->query('SELECT NOW()')->fetchColumn();
+    $now = new DateTimeImmutable($databaseNow);
+    $todayStart = $now->setTime(0, 0)->format('Y-m-d H:i:s');
+    $tomorrowStart = $now->setTime(0, 0)->modify('+1 day')->format('Y-m-d H:i:s');
+    $monthStart = $now->modify('first day of this month')->setTime(0, 0)->format('Y-m-d H:i:s');
+    $nextMonthStart = $now->modify('first day of next month')->setTime(0, 0)->format('Y-m-d H:i:s');
+    $yearStart = $now->setDate((int)$now->format('Y'), 1, 1)->setTime(0, 0)->format('Y-m-d H:i:s');
+    $nextYearStart = $now->setDate((int)$now->format('Y') + 1, 1, 1)->setTime(0, 0)->format('Y-m-d H:i:s');
+
+    $eligible = "o.status IN ('Đã giao và thanh toán', 'completed')
+        AND o.subtotal > 0
+        AND o.created_at IS NOT NULL
+        AND o.updated_at IS NOT NULL
+        AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id)
+        AND o.subtotal = (SELECT SUM(oi.unit_price * oi.quantity) FROM order_items oi WHERE oi.order_id = o.id)
+        AND NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND (oi.unit_price <= 0 OR oi.quantity <= 0))";
+    $sql = "SELECT
+        COALESCE(SUM(CASE WHEN o.updated_at >= :today_start AND o.updated_at < :tomorrow_start THEN o.subtotal ELSE 0 END), 0) AS today,
+        COALESCE(SUM(CASE WHEN o.updated_at >= :month_start AND o.updated_at < :next_month_start THEN o.subtotal ELSE 0 END), 0) AS month_total,
+        COALESCE(SUM(CASE WHEN o.updated_at >= :year_start AND o.updated_at < :next_year_start THEN o.subtotal ELSE 0 END), 0) AS year_total,
+        SUM(CASE WHEN o.updated_at >= :today_start_count AND o.updated_at < :tomorrow_start_count THEN 1 ELSE 0 END) AS today_orders,
+        SUM(CASE WHEN o.updated_at >= :month_start_count AND o.updated_at < :next_month_start_count THEN 1 ELSE 0 END) AS month_orders,
+        SUM(CASE WHEN o.updated_at >= :year_start_count AND o.updated_at < :next_year_start_count THEN 1 ELSE 0 END) AS year_orders
+        FROM orders o WHERE {$eligible}";
+    $stmt = db()->prepare($sql);
+    $stmt->execute([
+        'today_start' => $todayStart, 'tomorrow_start' => $tomorrowStart,
+        'month_start' => $monthStart, 'next_month_start' => $nextMonthStart,
+        'year_start' => $yearStart, 'next_year_start' => $nextYearStart,
+        'today_start_count' => $todayStart, 'tomorrow_start_count' => $tomorrowStart,
+        'month_start_count' => $monthStart, 'next_month_start_count' => $nextMonthStart,
+        'year_start_count' => $yearStart, 'next_year_start_count' => $nextYearStart,
+    ]);
+    $row = $stmt->fetch() ?: [];
+    return [
+        'today' => (int)($row['today'] ?? 0), 'month' => (int)($row['month_total'] ?? 0), 'year' => (int)($row['year_total'] ?? 0),
+        'today_orders' => (int)($row['today_orders'] ?? 0), 'month_orders' => (int)($row['month_orders'] ?? 0), 'year_orders' => (int)($row['year_orders'] ?? 0),
+    ];
+}
+// Doanh thu chỉ tính đơn hoàn tất có sản phẩm, số lượng, đơn giá và tổng tiền khớp.
+
 function get_order_admin_detail(int $orderId): ?array
 {
     $stmt = db()->prepare(
@@ -319,8 +367,8 @@ function update_order_status_admin(int $orderId, string $status): void
             throw new RuntimeException('Không tìm thấy đơn hàng.');
         }
         $current = resolve_order_status((string)$order['status']);
-        if ($current === 'Đã hủy đơn hàng' && $status !== $current) {
-            throw new RuntimeException('Đơn đã hủy không thể được xác nhận lại. Vui lòng tải lại trang.');
+        if (in_array($current, ['Đã hủy đơn hàng', 'Đã hoàn trả toàn bộ'], true) && $status !== $current) {
+            throw new RuntimeException('Đơn đã hủy hoặc hoàn trả toàn bộ không thể được xác nhận lại. Vui lòng tải lại trang.');
         }
         if ($current !== 'Đang xét duyệt đơn hàng' && $status === 'Đang xét duyệt đơn hàng') {
             throw new RuntimeException('Không thể đưa đơn đã xử lý về trạng thái chờ xét duyệt.');
