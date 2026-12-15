@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/time.php';
 // Ghi chú: File xử lý logic/trang tương ứng của module.
 
 function esc(string $value): string

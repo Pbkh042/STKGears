@@ -90,7 +90,7 @@ $revenue = get_admin_revenue_summary();
                 <td><?= esc((string)$o['customer_address']) ?></td>
                 <td><?= vnd((int)$o['subtotal']) ?></td>
                 <td><?= esc((string)$o['status']) ?></td>
-                <td><?= esc((string)$o['created_at']) ?></td>
+                <td><?= esc(format_order_time((string)$o['created_at'])) ?></td>
                 <td><a class="product-link admin-link" href="./index.php?p=admin-order-detail&id=<?= (int)$o['id'] ?>">Chi tiết</a></td>
               </tr>
               <?php endforeach; ?>

@@ -50,7 +50,7 @@ $orders = list_orders_user($userId);
             <tr>
               <td>#<?= (int)$o['id'] ?></td>
               <td><?= esc((string)$o['order_code']) ?></td>
-              <td><?= esc((string)$o['created_at']) ?></td>
+              <td><?= esc(format_order_time((string)$o['created_at'])) ?></td>
               <td><?= esc((string)$o['status']) ?></td>
               <td><?= vnd((int)$o['subtotal']) ?></td>
               <td>

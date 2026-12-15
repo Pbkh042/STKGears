@@ -37,7 +37,10 @@ function new_database_connection(): PDO
         throw new RuntimeException('A verified TLS connection is required for the production database.');
     }
 
-    return new PDO($dsn, DB_USER, DB_PASS, $options);
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+    // Read and write TIMESTAMP values in UTC, as with Firebase.
+    $pdo->exec("SET time_zone = '+00:00'");
+    return $pdo;
 }
 
 function db(): PDO

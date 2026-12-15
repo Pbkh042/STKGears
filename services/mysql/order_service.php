@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Ghi chú: File xử lý logic/trang tương ứng của module.
 
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../core/time.php';
 
 const ORDER_STATUS_OPTIONS = [
     'Đang xét duyệt đơn hàng',
@@ -53,7 +54,7 @@ function resolve_order_status(string $status): string
 
 function generate_order_code(): string
 {
-    return 'DH' . date('ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    return 'DH' . vietnam_order_date() . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
 }
 // Hàm tạo mã đơn để admin/user tra cứu nhanh khi số lượng đơn lớn.
 
@@ -285,15 +286,16 @@ function list_orders_admin(string $search = '', int $limit = 10, int $offset = 0
 
 function get_admin_revenue_summary(): array
 {
-    // Align reporting windows to the same timezone used by the active MySQL session.
-    $databaseNow = (string)db()->query('SELECT NOW()')->fetchColumn();
-    $now = new DateTimeImmutable($databaseNow);
-    $todayStart = $now->setTime(0, 0)->format('Y-m-d H:i:s');
-    $tomorrowStart = $now->setTime(0, 0)->modify('+1 day')->format('Y-m-d H:i:s');
-    $monthStart = $now->modify('first day of this month')->setTime(0, 0)->format('Y-m-d H:i:s');
-    $nextMonthStart = $now->modify('first day of next month')->setTime(0, 0)->format('Y-m-d H:i:s');
-    $yearStart = $now->setDate((int)$now->format('Y'), 1, 1)->setTime(0, 0)->format('Y-m-d H:i:s');
-    $nextYearStart = $now->setDate((int)$now->format('Y') + 1, 1, 1)->setTime(0, 0)->format('Y-m-d H:i:s');
+    // Việt Nam determines the reporting dates. MySQL reads timestamps in UTC.
+    $now = new DateTimeImmutable('now', vietnam_timezone());
+    $utc = new DateTimeZone('UTC');
+    $toUtc = static fn(DateTimeImmutable $time): string => $time->setTimezone($utc)->format('Y-m-d H:i:s');
+    $todayStart = $toUtc($now->setTime(0, 0));
+    $tomorrowStart = $toUtc($now->setTime(0, 0)->modify('+1 day'));
+    $monthStart = $toUtc($now->modify('first day of this month')->setTime(0, 0));
+    $nextMonthStart = $toUtc($now->modify('first day of next month')->setTime(0, 0));
+    $yearStart = $toUtc($now->setDate((int)$now->format('Y'), 1, 1)->setTime(0, 0));
+    $nextYearStart = $toUtc($now->setDate((int)$now->format('Y') + 1, 1, 1)->setTime(0, 0));
 
     $eligible = "o.status IN ('Đã giao và thanh toán', 'completed')
         AND o.subtotal > 0

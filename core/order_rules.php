@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/time.php';
 // Ghi chú: File xử lý logic/trang tương ứng của module.
 
 
@@ -53,7 +54,7 @@ function resolve_order_status(string $status): string
 
 function generate_order_code(): string
 {
-    return 'DH' . date('ymd') . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    return 'DH' . vietnam_order_date() . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
 }
 // Hàm tạo mã đơn để admin/user tra cứu nhanh khi số lượng đơn lớn.
 
