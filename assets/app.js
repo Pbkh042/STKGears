@@ -413,6 +413,24 @@ function showOrderSuccess(orderId) {
   dialog.showModal();
 }
 
+function validateCheckoutPhone(showError = true) {
+  const phone = document.getElementById("checkoutPhone");
+  const error = document.getElementById("checkoutPhoneError");
+  if (!phone || !error) return true;
+  const valid = /^[0-9]{10}$/.test(phone.value);
+  const invalid = !valid && showError;
+  error.textContent = invalid ? "Số điện thoại phải gồm đúng 10 chữ số." : "";
+  error.classList.toggle("hidden", !invalid);
+  phone.setAttribute("aria-invalid", String(invalid));
+  return valid;
+}
+
+const checkoutPhone = document.getElementById("checkoutPhone");
+checkoutPhone?.addEventListener("input", () => {
+  checkoutPhone.value = checkoutPhone.value.replace(/[^0-9]/g, "");
+  validateCheckoutPhone(checkoutPhone.value.length > 10);
+});
+
 async function submitOrder(event) {
   if (!dom.checkoutForm) return;
   event.preventDefault();
@@ -427,6 +445,12 @@ async function submitOrder(event) {
     setCartInlineError("Bạn cần đăng nhập trước.");
     return;
   }
+
+  if (!validateCheckoutPhone()) {
+    checkoutPhone?.focus();
+    return;
+  }
+  if (!dom.checkoutForm.reportValidity()) return;
 
   const checkoutError = document.getElementById("checkoutInlineError");
   const submitButton = dom.checkoutForm.querySelector('button[type="submit"]');

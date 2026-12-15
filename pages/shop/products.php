@@ -86,9 +86,10 @@
         <h3>Thông tin thanh toán</h3>
         <button id="closeCheckoutBtn" class="ghost">Đóng</button>
       </div>
-      <form id="checkoutForm" class="checkout-form">
+      <form id="checkoutForm" class="checkout-form" novalidate>
         <input name="name" placeholder="Họ và tên" aria-label="Họ và tên" autocomplete="name" required>
-        <input name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-label="Số điện thoại" placeholder="Số điện thoại" required pattern="[0-9+ ]{8,15}">
+        <input id="checkoutPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Số điện thoại" aria-describedby="checkoutPhoneError" placeholder="Số điện thoại (10 chữ số)" required pattern="[0-9]{10}">
+        <p id="checkoutPhoneError" class="inline-error hidden" role="alert"></p>
         <input name="address" placeholder="Địa chỉ nhận hàng" aria-label="Địa chỉ nhận hàng" autocomplete="street-address" required>
         <textarea name="note" placeholder="Ghi chú đơn hàng (tuỳ chọn)"></textarea>
         <p id="checkoutInlineError" class="inline-error hidden" role="alert"></p>
@@ -114,7 +115,7 @@
   <div id="toast" class="toast" aria-live="polite"></div>
   <script src="./assets/theme.js?v=20261102_mobile1"></script>
   <script src="./assets/mobile.js?v=20261102_mobile1"></script>
-  <script src="./assets/app.js?v=20261102_cart1"></script>
+  <script src="./assets/app.js?v=20261215_phone1"></script>
 </body>
 </html>
 

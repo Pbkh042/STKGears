@@ -82,15 +82,15 @@ function normalize_order_items(array $items): array
 function create_order_from_cart(int $userId, array $customer, array $items): int
 {
     $name = trim((string)($customer['name'] ?? ''));
-    $phone = trim((string)($customer['phone'] ?? ''));
+    $phone = $customer['phone'] ?? '';
     $address = trim((string)($customer['address'] ?? ''));
     $note = trim((string)($customer['note'] ?? ''));
 
     if ($name === '' || mb_strlen($name) > 120) {
         throw new RuntimeException('Họ tên không hợp lệ.');
     }
-    if (!preg_match('/^[0-9+ ]{8,15}$/', $phone)) {
-        throw new RuntimeException('Số điện thoại không hợp lệ.');
+    if (!is_string($phone) || !preg_match('/\A[0-9]{10}\z/', $phone)) {
+        throw new RuntimeException('Số điện thoại phải gồm đúng 10 chữ số.');
     }
     if ($address === '' || mb_strlen($address) > 255) {
         throw new RuntimeException('Địa chỉ nhận hàng không hợp lệ.');
