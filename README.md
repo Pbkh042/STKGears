@@ -65,10 +65,29 @@ php -S 127.0.0.1:8080
 
 Truy cập: `http://127.0.0.1:8080`
 
-## 7) Tài khoản mẫu
+## 7) Tài khoản đăng nhập local và Vercel
+
+### Local với MySQL
+
+Mặc định local dùng MySQL. Sau khi import `sql/stkgear.sql`, có thể dùng
+tài khoản mẫu trong cơ sở dữ liệu local
 
 - User: `customer` / `customer123`
 - Admin: `admin` / `admin123`
+
+### Vercel với Firebase
+
+Khi đặt `DATA_BACKEND=firebase`, website đăng nhập bằng email và mật khẩu
+trong Firebase Authentication. Ví dụ `admin@gmail.com` chỉ dùng được nếu
+email đó đã được tạo trong Firebase Authentication và có mật khẩu tương ứng.
+Tài khoản mẫu MySQL không tự đồng bộ sang Firebase.
+
+Để cấp quyền quản trị, đăng ký và đăng nhập tài khoản email trên website.
+Trong Firebase Console, mở Realtime Database, tìm tài khoản tương ứng dưới
+`stkgears/users/u_ID` và đổi trường `role` thành `admin`. Sau đó đăng xuất
+và đăng nhập lại. Tài khoản mới mặc định có vai trò `user`.
+
+Xem thêm hướng dẫn cấu hình Vercel và Firebase trong [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 8) Các trang chính
 
